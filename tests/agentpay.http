@@ -1,0 +1,141 @@
+### AgentPay API Test Requests
+### Use with VS Code REST Client extension
+
+### ==========================================
+### Health Check
+### ==========================================
+GET http://localhost:5000/api/health
+
+### ==========================================
+### Authentication
+### ==========================================
+
+### Register a new user
+POST http://localhost:5000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "newuser@agentpay.ng",
+  "name": "New User",
+  "password": "password123",
+  "role": "STAFF",
+  "managerId": "MANAGER_UUID"
+}
+
+### Login as Tolu (STAFF)
+# @name loginStaff
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "tolu@agentpay.ng",
+  "password": "password123"
+}
+
+### Login as CFO (MANAGER)
+# @name loginCfo
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "cfo@agentpay.ng",
+  "password": "password123"
+}
+
+### Login as Admin
+# @name loginAdmin
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@agentpay.ng",
+  "password": "password123"
+}
+
+### Get current user
+GET http://localhost:5000/api/auth/me
+Authorization: Bearer {{loginStaff.response.body.accessToken}}
+
+### ==========================================
+### Users
+### ==========================================
+
+### List all users (Admin only)
+GET http://localhost:5000/api/users
+Authorization: Bearer {{loginAdmin.response.body.accessToken}}
+
+### Get user by ID
+GET http://localhost:5000/api/users/USER_UUID
+Authorization: Bearer {{loginAdmin.response.body.accessToken}}
+
+### ==========================================
+### AI Agent
+### ==========================================
+
+### Parse payment intent
+POST http://localhost:5000/api/ai/parse-intent
+Authorization: Bearer {{loginStaff.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "message": "Pay Acme Supplies 250000 for last month's delivery to GTB 0123456789"
+}
+
+### Stream AI chat
+POST http://localhost:5000/api/ai/chat
+Authorization: Bearer {{loginStaff.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "message": "I need to pay my supplier 250000 for delivery"
+}
+
+### ==========================================
+### Payments
+### ==========================================
+
+### Create payment from natural language
+POST http://localhost:5000/api/payments/intent
+Authorization: Bearer {{loginStaff.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "message": "Pay Acme Supplies 250000 for last month's delivery to GTB 0123456789"
+}
+
+### List payments
+GET http://localhost:5000/api/payments
+Authorization: Bearer {{loginStaff.response.body.accessToken}}
+
+### Get payment by ID
+GET http://localhost:5000/api/payments/PAYMENT_UUID
+Authorization: Bearer {{loginStaff.response.body.accessToken}}
+
+### ==========================================
+### Approvals
+### ==========================================
+
+### Get pending approvals (CFO / MANAGER)
+GET http://localhost:5000/api/approvals/pending
+Authorization: Bearer {{loginCfo.response.body.accessToken}}
+
+### Approve a payment
+POST http://localhost:5000/api/approvals/APPROVAL_UUID/approve
+Authorization: Bearer {{loginCfo.response.body.accessToken}}
+
+### Reject a payment
+POST http://localhost:5000/api/approvals/APPROVAL_UUID/reject
+Authorization: Bearer {{loginCfo.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "reason": "Budget exceeded for this month"
+}
+
+### ==========================================
+### Audit
+### ==========================================
+
+### Get audit trail for a payment
+GET http://localhost:5000/api/audit/payment/PAYMENT_UUID
+Authorization: Bearer {{loginAdmin.response.body.accessToken}}

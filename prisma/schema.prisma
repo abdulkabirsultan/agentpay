@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  STAFF
+}
+
+enum PaymentStatus {
+  PENDING_VERIFICATION
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  EXECUTED
+  FAILED
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ActionType {
+  INTENT_RECEIVED
+  ACCOUNT_VERIFIED
+  VERIFICATION_FAILED
+  POLICY_CHECKED
+  APPROVAL_REQUESTED
+  APPROVED
+  REJECTED
+  PAYMENT_EXECUTED
+  PAYMENT_FAILED
+  NOTIFICATION_SENT
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  name          String
+  password      String
+  role          UserRole
+  managerId     String?
+  manager       User?     @relation("ManagerRelation", fields: [managerId], references: [id])
+  subordinates  User[]    @relation("ManagerRelation")
+  payments      Payment[]
+  approvalsRequested Approval[] @relation("RequestedBy")
+  approvalsToReview  Approval[] @relation("Approver")
+  auditLogs     AuditLog[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Payment {
+  id                String        @id @default(uuid())
+  userId            String
+  user              User          @relation(fields: [userId], references: [id])
+  amount            Int
+  currency          String        @default("NGN")
+  recipientName     String
+  recipientAccount  String
+  recipientBankCode String
+  recipientBankName String?
+  purpose           String
+  status            PaymentStatus @default(PENDING_VERIFICATION)
+  monnifyRef        String?
+  metadata          Json?
+  approval          Approval?
+  auditLogs         AuditLog[]
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+}
+
+model Approval {
+  id          String          @id @default(uuid())
+  paymentId   String          @unique
+  payment     Payment         @relation(fields: [paymentId], references: [id])
+  requestedBy String
+  requester   User            @relation("RequestedBy", fields: [requestedBy], references: [id])
+  approverId  String
+  approver    User            @relation("Approver", fields: [approverId], references: [id])
+  status      ApprovalStatus  @default(PENDING)
+  reason      String?
+  respondedAt DateTime?
+  createdAt   DateTime        @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  paymentId String?
+  payment   Payment? @relation(fields: [paymentId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  action    ActionType
+  metadata  Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+}
