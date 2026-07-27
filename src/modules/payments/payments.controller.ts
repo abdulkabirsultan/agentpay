@@ -1,22 +1,15 @@
-import {
-  Controller,
-  Post,
-  Get,
-  Param,
-  Body,
-  Query,
-  UseGuards,
-  HttpCode,
-  HttpStatus,
-} from '@nestjs/common';
+import { Controller, Post, Get, Param, Body, Query, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiOkResponse, ApiCreatedResponse } from '@nestjs/swagger';
 import { PaymentService } from './payments.service';
 import { AiAgentService } from '../ai-agent/ai-agent.service';
 import { CreateIntentDto, QueryPaymentsDto } from './dto/create-intent.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
+@ApiTags('Payments')
 @Controller('payments')
 @UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
 export class PaymentController {
   constructor(
     private readonly paymentService: PaymentService,
@@ -25,6 +18,8 @@ export class PaymentController {
 
   @Post('intent')
   @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Create payment from natural language' })
+  @ApiCreatedResponse({ description: 'Payment created with full flow (verify → policy → execute/approve)' })
   async createIntent(
     @Body() dto: CreateIntentDto,
     @CurrentUser('id') userId: string,
@@ -34,6 +29,8 @@ export class PaymentController {
   }
 
   @Get()
+  @ApiOperation({ summary: 'List payments for authenticated user' })
+  @ApiOkResponse({ description: 'Paginated payments list' })
   async findAll(
     @CurrentUser('id') userId: string,
     @Query() query: QueryPaymentsDto,
@@ -47,6 +44,8 @@ export class PaymentController {
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Get payment details with audit trail' })
+  @ApiOkResponse({ description: 'Payment with approval and audit trail' })
   async findById(@Param('id') id: string) {
     return this.paymentService.getPaymentById(id);
   }

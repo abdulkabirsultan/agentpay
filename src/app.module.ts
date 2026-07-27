@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import appConfig from './config/app.config';
 import monnifyConfig from './config/monnify.config';
-import geminiConfig from './config/gemini.config';
+import groqConfig from './config/gemini.config';
 import { PrismaModule } from './modules/prisma/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
@@ -18,7 +18,7 @@ import { AppController } from './app.controller';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, monnifyConfig, geminiConfig],
+      load: [appConfig, monnifyConfig, groqConfig],
     }),
     PrismaModule,
     AuthModule,

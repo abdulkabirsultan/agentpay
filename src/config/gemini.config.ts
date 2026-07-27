@@ -1,6 +1,6 @@
 import { registerAs } from '@nestjs/config';
 
-export default registerAs('gemini', () => ({
-  apiKey: process.env.GEMINI_API_KEY || '',
-  model: 'gemini-1.5-flash',
+export default registerAs('groq', () => ({
+  apiKey: process.env.GROQ_API_KEY || '',
+  model: 'gemma2-9b-it',
 }));
